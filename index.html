@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Space Racer · CS405 Project 2</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff; }
+  canvas { display: block; outline: none; }
+  /* HUD: always visible (G7) */
+  #hud { position: fixed; left: 14px; top: 12px; display: flex; gap: 18px; align-items: center;
+         background: rgba(0, 0, 0, .45); padding: 6px 14px; border-radius: 6px; font: 600 18px Menlo, Consolas, monospace; z-index: 2; }
+  #hud .lives { color: #ff5a5a; letter-spacing: 3px; }
+  #hud .lost { color: #553333; }
+  #mode { position: fixed; right: 14px; top: 12px; background: rgba(0, 0, 0, .45); padding: 5px 12px; border-radius: 6px; font: 13px Menlo, Consolas, monospace; z-index: 2; }
+  /* full-screen panels: start, paused, God mode hint, game over, win */
+  .screen { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 380px; max-width: 80vw;
+            background: rgba(5, 10, 25, .78); border: 1px solid rgba(140, 180, 255, .35); border-radius: 12px;
+            padding: 22px 30px; text-align: center; display: none; z-index: 3; line-height: 1.55; }
+  .screen h1 { margin: 0 0 8px; font-size: 34px; letter-spacing: 1px; }
+  .screen h2 { margin: 0 0 8px; font-size: 26px; }
+  .screen table { margin: 10px auto; border-collapse: collapse; font-size: 14px; text-align: left; }
+  .screen td { padding: 2px 10px; }
+  .screen td:first-child { font: 600 13px Menlo, Consolas, monospace; color: #9cc3ff; text-align: right; }
+  .screen .go { margin-top: 10px; color: #ffd27a; font-weight: 600; }
+  #godhint { top: auto; bottom: 14px; transform: translateX(-50%); padding: 8px 18px; font-size: 13px; min-width: 0; }
+  #err { position: fixed; inset: 20px; color: #fdd; background: rgba(60, 0, 0, .92); padding: 16px; font: 13px Menlo, monospace;
+         white-space: pre-wrap; display: none; border-radius: 8px; z-index: 9; }
+</style>
+<!-- three.js r187 is in ./vendor (copied from Week 9, no internet needed); the import map says where 'three' is -->
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.webgpu.js",
+    "three/webgpu": "./vendor/three.webgpu.js",
+    "three/tsl": "./vendor/three.tsl.js",
+    "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="hud">
+  <span class="lives" id="lives">♥♥♥</span>
+  <span>SCORE <span id="score">0</span></span>
+  <span>PLANET <span id="dist">0</span> m</span>
+  <span><span id="speed">70</span> m/s</span>
+</div>
+<div id="mode">chase camera</div>
+
+<div class="screen" id="start">
+  <h1>SPACE RACER</h1>
+  <div>Fly to the planet. Shoot asteroids for points; each one that hits you costs a life.</div>
+  <table>
+    <tr><td>← → ↑ ↓</td><td>steer (left / right, up / down)</td></tr>
+    <tr><td>W / S</td><td>faster / slower (40–100 m/s)</td></tr>
+    <tr><td>Space</td><td>fire the laser</td></tr>
+    <tr><td>C</td><td>switch chase / cockpit view</td></tr>
+    <tr><td>P</td><td>pause</td></tr>
+    <tr><td>G</td><td>God mode: free camera (drag to look, W A S D move, Q / E down / up, Shift fast)</td></tr>
+    <tr><td>R</td><td>restart</td></tr>
+  </table>
+  <div class="go">Press Enter or Space to start</div>
+</div>
+<div class="screen" id="paused"><h2>PAUSED</h2><div>Press P to continue</div></div>
+<div class="screen" id="godhint">GOD MODE · drag to look · W A S D move · Q / E down / up · Shift fast · G to return</div>
+<div class="screen" id="over"><h2>GAME OVER</h2><div>Score: <b id="overScore">0</b></div><div class="go">Press R to restart</div></div>
+<div class="screen" id="win"><h2>YOU REACHED THE PLANET</h2><div>Score: <b id="winScore">0</b></div><div class="go">Press R to restart</div></div>
+<div id="err"></div>
+
+<script>
+  const fail = e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent += (e && (e.stack || e.message || e)) + '\n'; };
+  addEventListener('error', e => fail(e.error || e.message));
+  addEventListener('unhandledrejection', e => fail(e.reason));
+  if (location.protocol === 'file:')
+    fail('This page must be served over http (ES modules do not load from file://).\nIn the game folder (the one with index.html) run:  python3 -m http.server 8405   and open http://localhost:8405/');
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
